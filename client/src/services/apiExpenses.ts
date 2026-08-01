@@ -1,5 +1,8 @@
 import api from './api';
-import type { CreateExpensePayload } from '../types/types';
+import type {
+  CreateExpensePayload,
+  UpdateExpensePayload,
+} from '../types/types';
 
 export async function fetchExpenses() {
   const { data } = await api.get('/expenses', { withCredentials: true });
@@ -29,6 +32,17 @@ export async function createExpense({
     },
     { withCredentials: true },
   );
+
+  return data.data;
+}
+
+export async function updateExpense({
+  expenseId,
+  newExpenseData,
+}: UpdateExpensePayload) {
+  const { data } = await api.patch(`/expenses/${expenseId}`, newExpenseData, {
+    withCredentials: true,
+  });
 
   return data.data;
 }

@@ -44,4 +44,25 @@ export type ApiError = {
 };
 
 export const paymentMethods = ['CASH', 'UPI', 'CARD', 'NETBANKING'] as const;
+
 export type PaymentMethod = (typeof paymentMethods)[number];
+
+export type UpdateExpensePayload = {
+  expenseId: string;
+  newExpenseData: Partial<Expense>;
+};
+
+export type UpdateExpenseData = Partial<Expense>;
+
+export type Position = {
+  x: number;
+  y: number;
+};
+
+export type MenusContextType = {
+  openId: string;
+  close: () => void;
+  open: (id: string) => void;
+  position: Position;
+  setPosition: React.Dispatch<React.SetStateAction<Position>>;
+};

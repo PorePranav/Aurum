@@ -20,7 +20,9 @@ export const createExpenseSchema = z.object({
     .optional()
     .or(z.literal(''))
     .transform((val) => (val === '' ? undefined : val)),
-  amount: z.number(),
+  amount: z.number().min(1),
   paymentMethod: z.enum(PaymentMethod).optional(),
   categoryId: z.cuid(),
 });
+
+export const updateExpenseSchema = createExpenseSchema.partial()

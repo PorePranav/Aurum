@@ -12,11 +12,11 @@ import type {
 export function useCreateExpense() {
   const queryClient = useQueryClient();
 
-  const {
-    mutate: createExpense,
-    isPending: isCreating,
-    error,
-  } = useMutation<Expense, AxiosError<ApiError>, CreateExpensePayload>({
+  const { mutate: createExpense, isPending: isCreating } = useMutation<
+    Expense,
+    AxiosError<ApiError>,
+    CreateExpensePayload
+  >({
     mutationFn: (newExpense: CreateExpensePayload) =>
       createExpenseApi(newExpense),
     onSuccess: () => {
@@ -28,5 +28,5 @@ export function useCreateExpense() {
     },
   });
 
-  return { createExpense, isCreating, error };
+  return { createExpense, isCreating };
 }
