@@ -20,7 +20,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # pas
 
 # 3. Install, create tables, add categories + your account
 npm install
-npm run prisma:push
+npm run db:migrate
 npm run seed
 
 # 4. Start the API (http://localhost:3000)
@@ -44,6 +44,28 @@ Log in with the email and password you put in `SEED_USER_*`.
   logs out existing sessions.
 - `npm run seed` is safe to re-run: it only adds missing categories.
 - Expense dates are calendar dates (`YYYY-MM-DD`), so they never shift with time zones.
+
+## Database changes
+
+Schema changes go through Prisma Migrate. Never use `prisma db push`, `migrate reset`
+or `--accept-data-loss`.
+
+1. Edit `server/prisma/schema.prisma`.
+2. `npm run db:migrate -- --name short_description` creates a migration in
+   `server/prisma/migrations/` and applies it to your local DB. Read the generated
+   SQL: if a new required column needs a value for existing rows, edit the SQL to add
+   a default or backfill before committing.
+3. Commit the migration folder with the code.
+4. `npm run db:deploy` syncs production (`DATABASE_URL_PROD`) with the code. It checks
+   that every schema change has a migration, prints the pending SQL, flags anything
+   that can lose data, asks for a Neon backup branch, then asks you to type `deploy`.
+   It does nothing when production is already in sync.
+
+`npm run db:status:prod` shows production's migration status (read-only).
+
+To have `db:deploy` create the Neon backup branch for you, add `NEON_API_KEY` (Neon
+console → Account settings → API keys) and `NEON_PROJECT_ID` (Project settings) to
+`server/.env`.
 
 ## Weekly report
 
