@@ -1,48 +1,30 @@
 import api from './api';
 import type {
-  CreateExpensePayload,
+  Expense,
+  ExpensePayload,
   UpdateExpensePayload,
 } from '../types/types';
 
-export async function fetchExpenses() {
-  const { data } = await api.get('/expenses', { withCredentials: true });
-
+export async function fetchExpenses(): Promise<Expense[]> {
+  const { data } = await api.get('/expenses');
   return data.data;
 }
 
-export async function createExpense({
-  date,
-  item,
-  amount,
-  paymentMethod,
-  categoryId,
-  paidTo,
-  description,
-}: CreateExpensePayload) {
-  const { data } = await api.post(
-    '/expenses',
-    {
-      date,
-      item,
-      amount,
-      paymentMethod,
-      categoryId,
-      paidTo,
-      description,
-    },
-    { withCredentials: true },
-  );
-
+export async function createExpense(
+  newExpense: ExpensePayload,
+): Promise<Expense> {
+  const { data } = await api.post('/expenses', newExpense);
   return data.data;
 }
 
 export async function updateExpense({
   expenseId,
   newExpenseData,
-}: UpdateExpensePayload) {
-  const { data } = await api.patch(`/expenses/${expenseId}`, newExpenseData, {
-    withCredentials: true,
-  });
-
+}: UpdateExpensePayload): Promise<Expense> {
+  const { data } = await api.patch(`/expenses/${expenseId}`, newExpenseData);
   return data.data;
+}
+
+export async function deleteExpense(expenseId: string) {
+  await api.delete(`/expenses/${expenseId}`);
 }

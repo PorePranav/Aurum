@@ -9,8 +9,8 @@ export default function PageLayout({ children }: Props) {
     <div
       className="
         min-h-screen
-        bg-background-primary
-        text-text-primary
+        bg-base
+        text-primary
         flex
         flex-col
       "
@@ -21,8 +21,10 @@ export default function PageLayout({ children }: Props) {
           w-full
           max-w-7xl
           mx-auto
-          px-6
-          py-8
+          px-4
+          py-6
+          sm:px-6
+          sm:py-8
         "
       >
         {children}
@@ -31,11 +33,11 @@ export default function PageLayout({ children }: Props) {
       <footer
         className="
           border-t
-          border-border-primary
+          border-border
           py-6
           text-center
           text-sm
-          text-text-muted
+          text-muted
         "
       >
         © 2026 Aurum. All rights reserved.

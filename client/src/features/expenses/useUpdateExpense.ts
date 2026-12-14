@@ -17,6 +17,8 @@ export function useUpdateExpense() {
     onSuccess: () => {
       toast.success('Expense updated');
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friend-shares'] });
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to update expense');

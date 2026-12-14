@@ -1,10 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from 'react-hot-toast';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import Login from './features/authentication/Login';
+import Dashboard from './pages/Dashboard';
 import Expenses from './pages/Expenses';
+import Friends from './pages/Friends';
+import WeeklyReport from './pages/WeeklyReport';
 import GlobalStyles from './styles/GlobalStyles';
 import Header from './ui/Header';
 import ProtectedRoute from './ui/ProtectedRoute';
@@ -12,7 +15,7 @@ import ProtectedRoute from './ui/ProtectedRoute';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 0,
+      staleTime: 30 * 1000,
     },
   },
 });
@@ -27,8 +30,13 @@ const App: React.FC = () => {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/expenses" element={<Expenses />} />
+              <Route path="/reports/weekly" element={<WeeklyReport />} />
+              <Route path="/friends" element={<Friends />} />
             </Route>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </GlobalStyles>

@@ -34,22 +34,23 @@ export default function PasswordInput({
         value={value}
         onChange={onChange}
         required={required}
+        autoComplete="current-password"
         className={`
           w-full
           rounded-2xl
           border
-          border-border-primary
-          bg-background-tertiary
+          border-border
+          bg-elevated
           px-4
           py-3
           pr-12
-          text-text-primary
+          text-primary
           outline-none
           transition-all
-          placeholder:text-text-disabled
-          focus:border-brand
+          placeholder:text-muted
+          focus:border-accent
           focus:ring-2
-          focus:ring-brand/20
+          focus:ring-accent/20
           ${className}
         `}
       />
@@ -57,14 +58,15 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={togglePasswordVisibility}
+        aria-label={showPassword ? 'Hide password' : 'Show password'}
         className="
           absolute
           right-4
           top-1/2
           -translate-y-1/2
-          text-text-muted
+          text-muted
           transition-colors
-          hover:text-brand
+          hover:text-accent
         "
       >
         {showPassword ? (

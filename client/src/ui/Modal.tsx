@@ -79,12 +79,14 @@ function Window({ children, name }: WindowProps) {
           relative
           w-full
           max-w-2xl
+          max-h-[90dvh]
           overflow-y-auto
           rounded-4xl
           border
           border-border
           bg-surface
-          p-8
+          p-5
+          sm:p-8
           shadow-[0_20px_60px_rgba(0,0,0,0.55)]
           transition-all
           duration-300
@@ -95,8 +97,10 @@ function Window({ children, name }: WindowProps) {
           onClick={close}
           className="
             absolute
-            right-5
-            top-5
+            right-4
+            top-4
+            sm:right-5
+            sm:top-5
             flex
             h-10
             w-10

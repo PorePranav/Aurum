@@ -43,18 +43,23 @@ function Toggle({ id }: ToggleProps) {
 
     const rect = e.currentTarget.getBoundingClientRect();
 
+    const MENU_HEIGHT = 120;
+    const fitsBelow = rect.bottom + 12 + MENU_HEIGHT <= window.innerHeight;
+
     setPosition({
       x: window.innerWidth - rect.right,
-      y: rect.bottom + 12,
+      y: fitsBelow ? rect.bottom + 12 : Math.max(8, rect.top - 12 - MENU_HEIGHT),
     });
 
-    openId !== id ? open(id) : close();
+    if (openId !== id) open(id);
+    else close();
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
+      aria-label="More options"
       className="
         flex
         items-center

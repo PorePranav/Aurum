@@ -1,11 +1,8 @@
-import type { ReactNode } from 'react';
-
 type ConfirmDeleteProps = {
   resourceName: string;
-  onDeleteHandler: () => void;
+  onDeleteHandler: (onDone?: () => void) => void;
   onCloseModal?: () => void;
   disabled?: boolean;
-  children?: ReactNode;
 };
 
 export default function ConfirmDelete({
@@ -70,7 +67,7 @@ export default function ConfirmDelete({
         <button
           type="button"
           disabled={disabled}
-          onClick={onDeleteHandler}
+          onClick={() => onDeleteHandler(onCloseModal)}
           className="
             rounded-2xl
             bg-red-500

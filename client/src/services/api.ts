@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+export const apiBaseUrl: string = import.meta.env.VITE_APP_BACKEND_URL || '/api/v1';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_APP_BACKEND_URL,
+  baseURL: apiBaseUrl,
+  withCredentials: true,
 });
 
 api.interceptors.response.use(
@@ -10,7 +13,10 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message || error.message || 'Something went wrong';
 
-    return Promise.reject(new Error(message));
+    const err = new Error(message) as Error & { status?: number };
+    err.status = error.response?.status;
+
+    return Promise.reject(err);
   },
 );
 

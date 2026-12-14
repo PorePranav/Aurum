@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 import { useLogin } from "./useLogin";
 import { useUser } from "./useUser";
@@ -9,7 +9,7 @@ import PasswordInput from '../../ui/PasswordInput';
 
 
 export default function Login() {
-  const { user } = useUser();
+  const { user, isPending: isCheckingUser } = useUser();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -18,7 +18,8 @@ export default function Login() {
 
   const { login, isPending } = useLogin();
   
-  if (user) return <Navigate to="/expenses" replace />;
+  if (isCheckingUser) return null;
+  if (user) return <Navigate to="/dashboard" replace />;
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +45,7 @@ export default function Login() {
         rounded-4xl
         border
         border-white/5
-        bg-background-secondary
+        bg-surface
         p-10
         shadow-[0_10px_40px_rgba(0,0,0,0.45)]
       "
@@ -59,8 +60,8 @@ export default function Login() {
             justify-center
             rounded-2xl
             border
-            border-brand/20
-            bg-brand/10
+            border-accent/20
+            bg-accent/10
           "
             >
               <Logo />
@@ -71,13 +72,13 @@ export default function Login() {
             mt-6
             text-4xl
             font-semibold
-            text-text-primary
+            text-primary
           "
             >
               Aurum
             </h1>
 
-            <p className="mt-3 text-sm text-text-muted">
+            <p className="mt-3 text-sm text-muted">
               Intelligent Expense Management
             </p>
           </div>
@@ -86,6 +87,7 @@ export default function Login() {
             <input
               type="email"
               id="email"
+              autoComplete="email"
               required
               placeholder="Email address"
               value={formData.email}
@@ -94,14 +96,14 @@ export default function Login() {
             h-14
             rounded-2xl
             border
-            border-border-primary
-            bg-background-tertiary
+            border-border
+            bg-elevated
             px-5
-            text-text-primary
+            text-primary
             outline-none
             transition-all
-            placeholder:text-text-disabled
-            focus:border-brand
+            placeholder:text-muted
+            focus:border-accent
           "
             />
 
@@ -112,24 +114,6 @@ export default function Login() {
               value={formData.password}
               onChange={handleChange}
             />
-
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-text-muted">
-                <input type="checkbox" className="accent-brand" />
-                Remember me
-              </label>
-
-              <Link
-                to="/forgot-password"
-                className="
-              text-sm
-              text-brand
-              hover:opacity-80
-            "
-              >
-                Forgot password?
-              </Link>
-            </div>
 
             <button
               type="submit"
@@ -144,7 +128,7 @@ export default function Login() {
               text-base
               transition-all
               hover:translate-y-px
-              hover:bg-brand-hover
+              hover:opacity-90
               disabled:opacity-70
             "
             >

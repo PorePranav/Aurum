@@ -1,23 +1,50 @@
 export type Category = {
   id: string;
   name: string;
-  icon: string | null;
-  color: string | null;
+  icon?: string | null;
+  color?: string | null;
+};
+
+export type PaymentCard = {
+  id: string;
+  name: string;
+};
+
+export type Friend = {
+  id: string;
+  name: string;
+  owes: number;
+  openCount: number;
+};
+
+export type ExpenseShare = {
+  id: string;
+  amount: string | number;
+  settledAt: string | null;
+  friend: { id: string; name: string };
+};
+
+export type FriendShare = {
+  id: string;
+  amount: string | number;
+  settledAt: string | null;
+  expense: {
+    id: string;
+    item: string;
+    paidTo: string;
+    date: string;
+    totalAmount: string | number | null;
+  };
+};
+
+export type SplitPayload = {
+  total: number;
+  shares: { friendId: string; amount: number }[];
 };
 
 export type LoginPayload = {
   email: string;
   password: string;
-};
-
-export type CreateExpensePayload = {
-  date: string;
-  item: string;
-  amount: number;
-  paymentMethod: PaymentMethod;
-  categoryId: string;
-  paidTo: string;
-  description: string | undefined;
 };
 
 export type User = {
@@ -26,33 +53,47 @@ export type User = {
   name: string;
 };
 
+export const paymentMethods = ['CASH', 'UPI', 'CARD', 'NETBANKING'] as const;
+
+export type PaymentMethod = (typeof paymentMethods)[number];
+
 export type Expense = {
   id: string;
   date: string;
   item: string;
-  amount: number;
-  paymentMethod: PaymentMethod;
+  amount: string | number;
+  totalAmount: string | number | null;
+  shares: ExpenseShare[];
+  paymentMethod: PaymentMethod | null;
+  cardId: string | null;
+  card: PaymentCard | null;
   categoryId: string;
   userId: string;
   paidTo: string;
-  description: string | undefined;
-  category: Category;
+  description: string | null;
+  category: Pick<Category, 'id' | 'name'>;
+};
+
+export type ExpensePayload = {
+  date: string;
+  item: string;
+  amount: number;
+  split: SplitPayload | null;
+  paymentMethod: PaymentMethod;
+  cardId: string | null;
+  categoryId: string;
+  paidTo: string;
+  description: string;
+};
+
+export type UpdateExpensePayload = {
+  expenseId: string;
+  newExpenseData: Partial<ExpensePayload>;
 };
 
 export type ApiError = {
   message: string;
 };
-
-export const paymentMethods = ['CASH', 'UPI', 'CARD', 'NETBANKING'] as const;
-
-export type PaymentMethod = (typeof paymentMethods)[number];
-
-export type UpdateExpensePayload = {
-  expenseId: string;
-  newExpenseData: Partial<Expense>;
-};
-
-export type UpdateExpenseData = Partial<Expense>;
 
 export type Position = {
   x: number;

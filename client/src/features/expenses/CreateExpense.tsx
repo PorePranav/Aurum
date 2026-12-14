@@ -1,6 +1,5 @@
-import CreateExpenseForm from './CreateExpenseForm';
+import ExpenseForm from './ExpenseForm';
 import Modal from '../../ui/Modal';
-
 
 export default function CreateExpense() {
   return (
@@ -30,7 +29,7 @@ export default function CreateExpense() {
       </Modal.Open>
 
       <Modal.Window name="create-expense">
-        <CreateExpenseForm />
+        <ExpenseForm />
       </Modal.Window>
     </Modal>
   );

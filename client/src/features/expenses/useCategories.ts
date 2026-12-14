@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { fetchCategories as fetchCategoriesApi } from '../../services/apiCategories';
-import type { ApiError, Category } from '../../types/types';
 
 export function useCategories() {
   const {
     data: categories = [],
     isPending,
     error,
-  } = useQuery<Category[], ApiError>({
+  } = useQuery({
     queryKey: ['categories'],
     queryFn: fetchCategoriesApi,
+    staleTime: Infinity,
   });
 
   return {

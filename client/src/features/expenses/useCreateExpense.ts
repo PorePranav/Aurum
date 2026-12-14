@@ -1,30 +1,26 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
 import { toast } from 'react-hot-toast';
 
 import { createExpense as createExpenseApi } from '../../services/apiExpenses';
-import type {
-  ApiError,
-  CreateExpensePayload,
-  Expense,
-} from '../../types/types';
+import type { Expense, ExpensePayload } from '../../types/types';
 
 export function useCreateExpense() {
   const queryClient = useQueryClient();
 
   const { mutate: createExpense, isPending: isCreating } = useMutation<
     Expense,
-    AxiosError<ApiError>,
-    CreateExpensePayload
+    Error,
+    ExpensePayload
   >({
-    mutationFn: (newExpense: CreateExpensePayload) =>
-      createExpenseApi(newExpense),
+    mutationFn: createExpenseApi,
     onSuccess: () => {
-      toast.success('New expense created');
+      toast.success('Expense added');
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['friends'] });
+      queryClient.invalidateQueries({ queryKey: ['friend-shares'] });
     },
     onError: (error) => {
-      toast.error(error.message || 'Failed to create expense');
+      toast.error(error.message || 'Failed to add expense');
     },
   });
 

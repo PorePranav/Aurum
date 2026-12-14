@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { ZodTypeAny, ZodError } from 'zod';
+import { z, ZodError, type ZodTypeAny } from 'zod';
 
 import AppError from './AppError';
 import catchAsync from './catchAsync';
@@ -10,7 +10,7 @@ type Schema = {
   params?: ZodTypeAny;
 };
 
-const formatZodIssue = (issue: ZodIssue): string => {
+const formatZodIssue = (issue: z.core.$ZodIssue): string => {
   const field = issue.path.join('.') || 'Field';
 
   switch (issue.code) {
@@ -46,7 +46,7 @@ const formatZodIssue = (issue: ZodIssue): string => {
 
       return issue.message;
 
-    case 'invalid_string':
+    case 'invalid_format':
       return `${field} is invalid.`;
 
     case 'invalid_value':
@@ -65,7 +65,7 @@ export const validateRequest = (schema: Schema) => {
       }
 
       if (schema.query) {
-        req.query = schema.query.parse(req.query) as typeof req.query;
+        Object.assign(req.query, schema.query.parse(req.query));
       }
 
       if (schema.params) {

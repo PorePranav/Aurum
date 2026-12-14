@@ -5,11 +5,15 @@
   "author": "Pranav Pore",
   "license": "ISC",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "dev": "tsx watch src/server.ts",
     "build": "tsc",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts",
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push"
+    "prisma:push": "prisma db push",
+    "report:weekly": "tsx scripts/send-weekly-report.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -20,8 +24,12 @@
     "decimal.js": "^10.6.0",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.1",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.6",
+    "pdfkit": "^0.21.0",
     "prisma": "^6.19.0",
     "serverless-http": "^4.0.0",
     "zod": "^4.3.6"
@@ -33,7 +41,8 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
     "@types/node": "^25.5.0",
-    "ts-node": "^10.9.2",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

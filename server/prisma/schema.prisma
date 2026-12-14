@@ -22,6 +22,7 @@ model User {
   passwordChangedAt           DateTime?
   passwordResetTokenExpiresAt DateTime?
   expenses                    Expense[]
+  friends                     Friend[]
   createdAt                   DateTime  @default(now())
   updatedAt                   DateTime  @updatedAt
 }
@@ -33,7 +34,11 @@ model Expense {
   description   String?
   item          String
   amount        Decimal         @db.Decimal(12, 2)
+  totalAmount   Decimal?        @db.Decimal(12, 2)
+  shares        ExpenseShare[]
   paymentMethod PaymentMethod?
+  cardId        String?
+  card          PaymentCard?    @relation(fields: [cardId], references: [id])
   categoryId    String
   category      ExpenseCategory @relation(fields: [categoryId], references: [id])
   userId        String
@@ -43,6 +48,15 @@ model Expense {
 
   @@index([userId, date])
   @@index([categoryId])
+  @@index([cardId])
+}
+
+model PaymentCard {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  expenses  Expense[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
 
 model ExpenseCategory {
@@ -60,4 +74,31 @@ enum PaymentMethod {
   UPI
   CARD
   NETBANKING
+}
+
+model Friend {
+  id        String         @id @default(cuid())
+  name      String
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  shares    ExpenseShare[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId, name])
+}
+
+model ExpenseShare {
+  id        String    @id @default(cuid())
+  expenseId String
+  expense   Expense   @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  friendId  String
+  friend    Friend    @relation(fields: [friendId], references: [id])
+  amount    Decimal   @db.Decimal(12, 2)
+  settledAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([expenseId, friendId])
+  @@index([friendId, settledAt])
 }
