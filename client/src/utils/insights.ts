@@ -44,6 +44,9 @@ export function methodLabel(method: PaymentMethod): string {
   return METHOD_LABELS[method];
 }
 
+export const countsAsSpending = (expense: Pick<Expense, 'amount'>): boolean =>
+  Number(expense.amount) > 0;
+
 const monthKey = (d: Date) => toDateOnly(d).slice(0, 7);
 
 const monthLabel = (d: Date) =>
@@ -110,9 +113,11 @@ export function computeInsights(
   let largest: Expense | null = null;
 
   for (const expense of expenses) {
+    if (!countsAsSpending(expense)) continue;
+
     const date = expense.date.slice(0, 10);
     const month = date.slice(0, 7);
-    const amount = Number(expense.amount) || 0;
+    const amount = Number(expense.amount);
 
     const mi = monthIndex.get(month);
     if (mi !== undefined) months[mi].total += amount;

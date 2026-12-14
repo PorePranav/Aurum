@@ -1,6 +1,6 @@
 import type { Expense } from '../types/types';
 import { toDateOnly } from './dates';
-import { paymentKey, paymentLabel, toSlices, type Slice } from './insights';
+import { countsAsSpending, paymentKey, paymentLabel, toSlices, type Slice } from './insights';
 
 export type DayPoint = { key: string; label: string; total: number };
 
@@ -93,8 +93,10 @@ export function computeWeekReport(
   };
 
   for (const expense of expenses) {
+    if (!countsAsSpending(expense)) continue;
+
     const date = expense.date.slice(0, 10);
-    const amount = Number(expense.amount) || 0;
+    const amount = Number(expense.amount);
 
     if (date >= prevStart && date <= prevEnd) {
       previousTotal += amount;

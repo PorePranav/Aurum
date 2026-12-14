@@ -129,26 +129,38 @@ export default function SplitEditor({ state, onChange, result, total }: SplitEdi
           {state.friendIds.map((id) => {
             const share = result.shares.find((s) => s.friendId === id);
             return (
-              <li key={id} className="flex items-center justify-between gap-3">
-                <span className="truncate text-primary">{nameOf(id)} owes you</span>
+              <li
+                key={id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-elevated/60 px-3 py-2"
+              >
+                <span className="min-w-0 truncate text-primary">
+                  <span className="font-medium">{nameOf(id)}</span>{' '}
+                  <span className="text-muted">owes</span>
+                </span>
                 {state.mode === 'equal' ? (
-                  <span className="font-medium text-primary">
+                  <span className="font-semibold text-accent">
                     {formatAmount(share?.amount ?? 0)}
                   </span>
                 ) : (
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min="0.01"
-                    step="0.01"
-                    value={state.custom[id] ?? ''}
-                    onChange={(e) =>
-                      onChange({ ...state, custom: { ...state.custom, [id]: e.target.value } })
-                    }
-                    placeholder="0.00"
-                    aria-label={`${nameOf(id)}'s share`}
-                    className={`${smallInput} w-28 text-right`}
-                  />
+                  <label className="flex w-32 shrink-0 items-center gap-1 rounded-lg border border-border bg-base/60 px-2.5 py-1.5 transition-colors focus-within:border-accent">
+                    <span className="text-muted" aria-hidden="true">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      value={state.custom[id] ?? ''}
+                      onChange={(e) =>
+                        onChange({ ...state, custom: { ...state.custom, [id]: e.target.value } })
+                      }
+                      onWheel={(e) => e.currentTarget.blur()}
+                      placeholder="0.00"
+                      aria-label={`${nameOf(id)} owes`}
+                      className="w-full min-w-0 bg-transparent text-right font-medium text-primary outline-none placeholder:text-muted"
+                    />
+                  </label>
                 )}
               </li>
             );
@@ -161,9 +173,9 @@ export default function SplitEditor({ state, onChange, result, total }: SplitEdi
           <p className="text-danger">{result.error}</p>
         ) : (
           <p className="text-muted">
-            Your share:{' '}
+            Your share is{' '}
             <span className="font-semibold text-accent">{formatAmount(result.myShare)}</span> of{' '}
-            {formatAmount(total)}. Only your share counts as your spending.
+            {formatAmount(total)}
           </p>
         )}
       </div>

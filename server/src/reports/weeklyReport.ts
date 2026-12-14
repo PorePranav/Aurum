@@ -68,7 +68,7 @@ export async function buildWeeklyReport(
       select: { name: true, email: true },
     }),
     prisma.expense.findMany({
-      where: { userId, date: { gte: dateValue(from), lte: dateValue(end) } },
+      where: { userId, amount: { gt: 0 }, date: { gte: dateValue(from), lte: dateValue(end) } },
       include: {
         category: { select: { name: true } },
         card: { select: { name: true } },
