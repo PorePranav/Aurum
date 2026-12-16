@@ -9,6 +9,7 @@ import cardRouter from './routers/cards.routes';
 import categoryRouter from './routers/categories.routes';
 import expenseRouter from './routers/expenses.routes';
 import friendRouter from './routers/friends.routes';
+import portfolioRouter from './routers/portfolio.routes';
 import reportRouter from './routers/reports.routes';
 import AppError from './utils/AppError';
 
@@ -38,6 +39,7 @@ app.use('/api/v1/categories', categoryRouter);
 app.use('/api/v1/cards', cardRouter);
 app.use('/api/v1/reports', reportRouter);
 app.use('/api/v1/friends', friendRouter);
+app.use('/api/v1/portfolio', portfolioRouter);
 
 app.all('/{*splat}', (req: Request, _res: Response, next: NextFunction) => {
   return next(

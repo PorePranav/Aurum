@@ -8,6 +8,7 @@ import Cards from './pages/Cards';
 import Dashboard from './pages/Dashboard';
 import Expenses from './pages/Expenses';
 import Friends from './pages/Friends';
+import Portfolio from './pages/Portfolio';
 import WeeklyReport from './pages/WeeklyReport';
 import GlobalStyles from './styles/GlobalStyles';
 import Header from './ui/Header';
@@ -36,6 +37,7 @@ const App: React.FC = () => {
               <Route path="/reports/weekly" element={<WeeklyReport />} />
               <Route path="/friends" element={<Friends />} />
               <Route path="/cards" element={<Cards />} />
+              <Route path="/portfolio" element={<Portfolio />} />
             </Route>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

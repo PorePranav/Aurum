@@ -95,6 +95,11 @@ const Header: React.FC = () => {
                 </li>
                 <ExpensesMenu />
                 <li>
+                  <NavLink to="/portfolio" className={navClass}>
+                    Portfolio
+                  </NavLink>
+                </li>
+                <li>
                   <button
                     type="button"
                     onClick={() => logout()}

@@ -25,6 +25,7 @@ model User {
   friends                     Friend[]
   cardStatements              CardStatement[]
   rewardEntries               RewardEntry[]
+  holdings                    Holding[]
   createdAt                   DateTime        @default(now())
   updatedAt                   DateTime        @updatedAt
 }
@@ -145,4 +146,46 @@ model ExpenseShare {
 
   @@unique([expenseId, friendId])
   @@index([friendId, settledAt])
+}
+
+enum HoldingType {
+  CASH
+  BANK
+  PPF
+  EPF
+  NPS
+  MUTUAL_FUNDS
+  STOCKS
+  GOLD
+  BONDS
+  OTHER
+}
+
+model Holding {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  name      String
+  type      HoldingType
+  note      String?
+  sortOrder Int            @default(0)
+  archived  Boolean        @default(false)
+  values    HoldingValue[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId, name])
+}
+
+model HoldingValue {
+  id        String   @id @default(cuid())
+  holdingId String
+  holding   Holding  @relation(fields: [holdingId], references: [id], onDelete: Cascade)
+  month     DateTime @db.Date
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([holdingId, month])
+  @@index([month])
 }

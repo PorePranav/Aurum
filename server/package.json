@@ -20,7 +20,8 @@
     "db:status": "prisma migrate status",
     "db:status:prod": "tsx scripts/prisma-prod.ts migrate status",
     "db:baseline:prod": "tsx scripts/prisma-prod.ts migrate resolve --applied 0_init",
-    "db:deploy": "tsx scripts/db-deploy.ts"
+    "db:deploy": "tsx scripts/db-deploy.ts",
+    "portfolio:import": "tsx scripts/import-portfolio.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

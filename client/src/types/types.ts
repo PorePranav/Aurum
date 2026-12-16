@@ -167,3 +167,20 @@ export type MenusContextType = {
   position: Position;
   setPosition: React.Dispatch<React.SetStateAction<Position>>;
 };
+
+export type HoldingType = 'CASH' | 'BANK' | 'PPF' | 'EPF' | 'NPS' | 'MUTUAL_FUNDS' | 'STOCKS' | 'GOLD' | 'BONDS' | 'OTHER';
+
+export type Holding = {
+  id: string;
+  name: string;
+  type: HoldingType;
+  note: string | null;
+  sortOrder: number;
+  archived: boolean;
+};
+
+export type Snapshot = { month: string; values: Record<string, number> };
+
+export type Portfolio = { holdings: Holding[]; snapshots: Snapshot[] };
+
+export type HoldingPayload = { name: string; type: HoldingType; note: string | null };
