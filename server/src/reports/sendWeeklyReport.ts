@@ -1,13 +1,27 @@
+import { upcomingBills } from '../controllers/cards.controller';
 import { createTransport } from '../utils/mailer';
 import { prisma } from '../utils/prisma';
-import { formatInr, formatWeekRange, lastCompleteWeek, todayInIndia } from './dates';
+import { formatDay, formatInr, formatInrExact, formatWeekRange, lastCompleteWeek, todayInIndia } from './dates';
 import { renderWeeklyPdf } from './weeklyPdf';
 import { buildWeeklyReport, type WeeklyReport } from './weeklyReport';
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-function emailHtml(r: WeeklyReport, appUrl?: string) {
+type Bill = Awaited<ReturnType<typeof upcomingBills>>[number];
+
+function billsHtml(bills: Bill[]) {
+  if (!bills.length) return '';
+  const rows = bills
+    .map(
+      (b) =>
+        `<li>${escapeHtml(b.card)}: <b>${formatInrExact(b.amount)}</b> ${b.overdue ? `<span style="color:#b91c1c">overdue since ${formatDay(b.dueDate)}</span>` : `due ${formatDay(b.dueDate)}`}</li>`,
+    )
+    .join('');
+  return `<p>Card bills due in the next 7 days:</p><ul>${rows}</ul>`;
+}
+
+function emailHtml(r: WeeklyReport, bills: Bill[], appUrl?: string) {
   const change =
     r.changePct === null
       ? ''
@@ -24,6 +38,7 @@ function emailHtml(r: WeeklyReport, appUrl?: string) {
   <p>Hi ${escapeHtml(r.user.name.split(' ')[0])},</p>
   <p>You spent <b>${formatInr(r.total)}</b> across ${r.count} expenses in the week of ${formatWeekRange(r.start)}${change}.</p>
   ${top ? `<p>Top categories:</p><ul>${top}</ul>` : ''}
+  ${billsHtml(bills)}
   ${r.friendsOwe > 0 ? `<p>Friends still owe you <b>${formatInr(r.friendsOwe)}</b> from split bills.</p>` : ''}
   <p>The full report, with day-by-day spending, cards and every expense, is attached as a PDF.</p>
   ${link}
@@ -41,6 +56,7 @@ export async function sendWeeklyReports(weekStart?: string): Promise<SendResult[
 
   for (const { id } of users) {
     const report = await buildWeeklyReport(id, week);
+    const bills = await upcomingBills(id, todayInIndia(), 7);
     const pdf = await renderWeeklyPdf(report);
     const to = process.env.REPORT_EMAIL_TO || report.user.email;
 
@@ -48,7 +64,7 @@ export async function sendWeeklyReports(weekStart?: string): Promise<SendResult[
       from: process.env.REPORT_EMAIL_FROM || `Aurum <${process.env.SMTP_USER}>`,
       to,
       subject: `Your week in spending: ${formatInr(report.total)} (${formatWeekRange(week)})`,
-      html: emailHtml(report, process.env.FRONTEND_URL),
+      html: emailHtml(report, bills, process.env.FRONTEND_URL),
       attachments: [
         {
           filename: `aurum-weekly-report-${week}.pdf`,

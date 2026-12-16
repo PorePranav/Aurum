@@ -10,6 +10,48 @@ export type PaymentCard = {
   name: string;
 };
 
+export type CardConfig = {
+  id: string;
+  name: string;
+  statementDay: number;
+  cycleEndDay: number;
+  dueDays: number;
+  creditLimit: number;
+  rewardType: 'CASHBACK' | 'POINTS';
+};
+
+export type CardSettingsPayload = Pick<CardConfig, 'statementDay' | 'cycleEndDay' | 'dueDays' | 'creditLimit'>;
+
+export type CycleStatus = 'open' | 'closed' | 'paid' | 'due' | 'overdue' | 'empty';
+
+export type CycleSummary = {
+  start: string;
+  end: string;
+  statementDate: string;
+  dueDate: string;
+  spent: number;
+  trackedSpent: number;
+  actualAmount: number | null;
+  count: number;
+  paidAt: string | null;
+  status: CycleStatus;
+  daysLeft: number;
+};
+
+export type Statement = CycleSummary & {
+  expenses: { id: string; item: string; paidTo: string; date: string; charged: number }[];
+};
+
+export type RewardEntry = { month: string; value: number; redeemed: number | null };
+
+export type CardOverview = {
+  card: CardConfig;
+  current: Statement | null;
+  lastBill: CycleSummary | null;
+  unpaid: CycleSummary[];
+  rewards: RewardEntry[];
+};
+
 export type Friend = {
   id: string;
   name: string;

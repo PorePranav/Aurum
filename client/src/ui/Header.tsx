@@ -14,6 +14,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 const expenseLinks = [
   { to: '/expenses', label: 'All expenses' },
   { to: '/reports/weekly', label: 'Weekly' },
+  { to: '/cards', label: 'Cards' },
   { to: '/friends', label: 'Friends' },
 ];
 

@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import Login from './features/authentication/Login';
+import Cards from './pages/Cards';
 import Dashboard from './pages/Dashboard';
 import Expenses from './pages/Expenses';
 import Friends from './pages/Friends';
@@ -34,6 +35,7 @@ const App: React.FC = () => {
               <Route path="/expenses" element={<Expenses />} />
               <Route path="/reports/weekly" element={<WeeklyReport />} />
               <Route path="/friends" element={<Friends />} />
+              <Route path="/cards" element={<Cards />} />
             </Route>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,6 +6,7 @@ import ChangeBadge from '../features/dashboard/ChangeBadge';
 import MonthlyTrendChart from '../features/dashboard/MonthlyTrendChart';
 import Section from '../features/dashboard/Section';
 import StatTile from '../features/dashboard/StatTile';
+import UpcomingPayments from '../features/dashboard/UpcomingPayments';
 import CreateExpense from '../features/expenses/CreateExpense';
 import ExpenseCard from '../features/expenses/ExpenseCard';
 import { useExpenses } from '../features/expenses/useExpenses';
@@ -152,6 +153,8 @@ export default function Dashboard() {
                 </ul>
               </Section>
             </div>
+
+            <UpcomingPayments />
 
             <section>
               <div className="mb-4 flex items-baseline justify-between gap-3">

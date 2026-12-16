@@ -17,6 +17,8 @@ export function useUpdateExpense() {
     onSuccess: () => {
       toast.success('Expense updated');
       queryClient.invalidateQueries({ queryKey: ['expenses'] });
+      queryClient.invalidateQueries({ queryKey: ['cards-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['card-history'] });
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['friend-shares'] });
     },

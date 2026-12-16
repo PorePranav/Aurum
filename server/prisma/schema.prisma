@@ -14,17 +14,19 @@ datasource db {
 }
 
 model User {
-  id                          String    @id @default(cuid())
+  id                          String          @id @default(cuid())
   name                        String
-  email                       String    @unique
+  email                       String          @unique
   password                    String
   passwordResetToken          String?
   passwordChangedAt           DateTime?
   passwordResetTokenExpiresAt DateTime?
   expenses                    Expense[]
   friends                     Friend[]
-  createdAt                   DateTime  @default(now())
-  updatedAt                   DateTime  @updatedAt
+  cardStatements              CardStatement[]
+  rewardEntries               RewardEntry[]
+  createdAt                   DateTime        @default(now())
+  updatedAt                   DateTime        @updatedAt
 }
 
 model Expense {
@@ -52,11 +54,53 @@ model Expense {
 }
 
 model PaymentCard {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  expenses  Expense[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id            String          @id @default(cuid())
+  name          String          @unique
+  statementDay  Int             @default(1)
+  cycleEndDay   Int             @default(31)
+  dueDays       Int             @default(20)
+  creditLimit   Decimal         @default(0) @db.Decimal(12, 2)
+  rewardType    RewardType      @default(CASHBACK)
+  expenses      Expense[]
+  statements    CardStatement[]
+  rewardEntries RewardEntry[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+enum RewardType {
+  CASHBACK
+  POINTS
+}
+
+model CardStatement {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  cardId       String
+  card         PaymentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  cycleEnd     DateTime    @db.Date
+  paidAt       DateTime?
+  actualAmount Decimal?    @db.Decimal(12, 2)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([userId, cardId, cycleEnd])
+}
+
+model RewardEntry {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  cardId    String
+  card      PaymentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  month     DateTime    @db.Date
+  value     Decimal     @db.Decimal(12, 2)
+  redeemed  Decimal?    @db.Decimal(12, 2)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([userId, cardId, month])
 }
 
 model ExpenseCategory {
