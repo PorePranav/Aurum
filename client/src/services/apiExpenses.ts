@@ -1,6 +1,8 @@
 import api from './api';
 import type {
   Expense,
+  ExpensePage,
+  ExpensePageParams,
   ExpensePayload,
   UpdateExpensePayload,
 } from '../types/types';
@@ -8,6 +10,17 @@ import type {
 export async function fetchExpenses(): Promise<Expense[]> {
   const { data } = await api.get('/expenses');
   return data.data;
+}
+
+export async function fetchExpensePage({
+  page,
+  limit,
+  q,
+}: ExpensePageParams): Promise<ExpensePage> {
+  const { data } = await api.get('/expenses', {
+    params: { page, limit, ...(q && { q }) },
+  });
+  return { expenses: data.data, pagination: data.pagination };
 }
 
 export async function createExpense(

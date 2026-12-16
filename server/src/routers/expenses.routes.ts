@@ -10,13 +10,18 @@ import { protectRoute } from '../utils/authUtils';
 import { validateRequest } from '../utils/utilFunctions';
 import {
   createExpenseSchema,
+  listExpensesQuerySchema,
   updateExpenseSchema,
 } from '../validators/expense.validations';
 
 const router = Router();
 
 router.use(protectRoute);
-router.get('/', getAllExpenses);
+router.get(
+  '/',
+  validateRequest({ query: listExpensesQuerySchema }),
+  getAllExpenses,
+);
 router.post('/', validateRequest({ body: createExpenseSchema }), createExpense);
 router.patch(
   '/:expenseId',

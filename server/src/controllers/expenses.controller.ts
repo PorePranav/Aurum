@@ -3,7 +3,11 @@ import { NextFunction, Request, Response } from 'express';
 import AppError from '../utils/AppError';
 import catchAsync from '../utils/catchAsync';
 import { prisma } from '../utils/prisma';
-import type { SplitInput } from '../validators/expense.validations';
+import { Prisma } from '../../prisma/generated';
+import {
+  listExpensesQuerySchema,
+  type SplitInput,
+} from '../validators/expense.validations';
 
 const expenseInclude = {
   category: { select: { id: true, name: true } },
@@ -52,17 +56,71 @@ async function resolveSplit(userId: string, split: SplitInput) {
   return { myShare: myPaise / 100, total: split.total, shares: split.shares };
 }
 
+const searchFilter = (q: string): Prisma.ExpenseWhereInput => {
+  const text = { contains: q, mode: 'insensitive' as const };
+  const conditions: Prisma.ExpenseWhereInput[] = [
+    { item: text },
+    { paidTo: text },
+    { description: text },
+    { category: { name: text } },
+    { card: { name: text } },
+    { shares: { some: { friend: { name: text } } } },
+  ];
+
+  const amount = Number(q.replace(/[₹,\s]/g, ''));
+  if (q.trim() && Number.isFinite(amount) && amount > 0)
+    conditions.push({ amount }, { totalAmount: amount });
+
+  return { OR: conditions };
+};
+
 export const getAllExpenses = catchAsync(
   async (req: Request, res: Response) => {
-    const expenses = await prisma.expense.findMany({
-      where: { userId: req.user!.id },
-      include: expenseInclude,
-      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-    });
+    const { page, limit, q } = listExpensesQuerySchema.parse(req.query);
+    const where: Prisma.ExpenseWhereInput = {
+      userId: req.user!.id,
+      ...(q && searchFilter(q)),
+    };
+    const orderBy: Prisma.ExpenseOrderByWithRelationInput[] = [
+      { date: 'desc' },
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ];
+
+    if (!page) {
+      const expenses = await prisma.expense.findMany({
+        where,
+        include: expenseInclude,
+        orderBy,
+      });
+
+      return res.status(200).json({
+        status: 'success',
+        length: expenses.length,
+        data: expenses,
+      });
+    }
+
+    const [total, expenses] = await prisma.$transaction([
+      prisma.expense.count({ where }),
+      prisma.expense.findMany({
+        where,
+        include: expenseInclude,
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
 
     res.status(200).json({
       status: 'success',
       length: expenses.length,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
       data: expenses,
     });
   },

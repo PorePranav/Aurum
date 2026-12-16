@@ -74,6 +74,24 @@ export type Expense = {
   category: Pick<Category, 'id' | 'name'>;
 };
 
+export type Pagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type ExpensePage = {
+  expenses: Expense[];
+  pagination: Pagination;
+};
+
+export type ExpensePageParams = {
+  page: number;
+  limit: number;
+  q?: string;
+};
+
 export type ExpensePayload = {
   date: string;
   item: string;
