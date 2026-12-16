@@ -1,27 +1,33 @@
-import { upcomingBills } from '../controllers/cards.controller';
-import { createTransport } from '../utils/mailer';
+import { createTransport, mailFrom, mailTo } from '../utils/mailer';
 import { prisma } from '../utils/prisma';
 import { formatDay, formatInr, formatInrExact, formatWeekRange, lastCompleteWeek, todayInIndia } from './dates';
 import { renderWeeklyPdf } from './weeklyPdf';
-import { buildWeeklyReport, type WeeklyReport } from './weeklyReport';
+import { BILL_STATUS, buildWeeklyReport, type WeeklyReport } from './weeklyReport';
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-type Bill = Awaited<ReturnType<typeof upcomingBills>>[number];
+const cell = 'padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:left';
 
-function billsHtml(bills: Bill[]) {
-  if (!bills.length) return '';
-  const rows = bills
-    .map(
-      (b) =>
-        `<li>${escapeHtml(b.card)}: <b>${formatInrExact(b.amount)}</b> ${b.overdue ? `<span style="color:#b91c1c">overdue since ${formatDay(b.dueDate)}</span>` : `due ${formatDay(b.dueDate)}`}</li>`,
-    )
+function cardsHtml(cards: WeeklyReport['cards']) {
+  if (!cards.length) return '';
+  const statusColor = { paid: '#15803d', overdue: '#b91c1c', due: '#b45309', closed: '#6b7280', empty: '#6b7280' };
+  const rows = cards
+    .map((c) => {
+      const pct = Math.round(c.limitUsed * 100);
+      const bill = c.lastBill
+        ? `${formatInrExact(c.lastBill.amount)}, due ${formatDay(c.lastBill.dueDate)} <span style="color:${statusColor[c.lastBill.status]}">${BILL_STATUS[c.lastBill.status]}</span>`
+        : '<span style="color:#6b7280">No bill yet</span>';
+      return `<tr><td style="${cell}"><b>${escapeHtml(c.name)}</b></td><td style="${cell}">${formatInr(c.cycleSpent)}</td><td style="${cell};color:${pct >= 90 ? '#b91c1c' : pct >= 70 ? '#b45309' : '#111827'}">${c.limit > 0 ? `${pct}% of ${formatInr(c.limit)}` : 'No limit set'}</td><td style="${cell}">${bill}</td></tr>`;
+    })
     .join('');
-  return `<p>Card bills due in the next 7 days:</p><ul>${rows}</ul>`;
+  const head = ['Card', 'This cycle', 'Limit used', 'Last bill']
+    .map((h) => `<th style="${cell};color:#6b7280;font-weight:normal">${h}</th>`)
+    .join('');
+  return `<p>Your cards today:</p><table style="border-collapse:collapse;font-size:14px"><tr>${head}</tr>${rows}</table>`;
 }
 
-function emailHtml(r: WeeklyReport, bills: Bill[], appUrl?: string) {
+export function weeklyEmailHtml(r: WeeklyReport, appUrl?: string) {
   const change =
     r.changePct === null
       ? ''
@@ -38,7 +44,7 @@ function emailHtml(r: WeeklyReport, bills: Bill[], appUrl?: string) {
   <p>Hi ${escapeHtml(r.user.name.split(' ')[0])},</p>
   <p>You spent <b>${formatInr(r.total)}</b> across ${r.count} expenses in the week of ${formatWeekRange(r.start)}${change}.</p>
   ${top ? `<p>Top categories:</p><ul>${top}</ul>` : ''}
-  ${billsHtml(bills)}
+  ${cardsHtml(r.cards)}
   ${r.friendsOwe > 0 ? `<p>Friends still owe you <b>${formatInr(r.friendsOwe)}</b> from split bills.</p>` : ''}
   <p>The full report, with day-by-day spending, cards and every expense, is attached as a PDF.</p>
   ${link}
@@ -56,15 +62,14 @@ export async function sendWeeklyReports(weekStart?: string): Promise<SendResult[
 
   for (const { id } of users) {
     const report = await buildWeeklyReport(id, week);
-    const bills = await upcomingBills(id, todayInIndia(), 7);
     const pdf = await renderWeeklyPdf(report);
-    const to = process.env.REPORT_EMAIL_TO || report.user.email;
+    const to = mailTo(report.user.email);
 
     await transport.sendMail({
-      from: process.env.REPORT_EMAIL_FROM || `Aurum <${process.env.SMTP_USER}>`,
+      from: mailFrom(),
       to,
       subject: `Your week in spending: ${formatInr(report.total)} (${formatWeekRange(week)})`,
-      html: emailHtml(report, bills, process.env.FRONTEND_URL),
+      html: weeklyEmailHtml(report, process.env.FRONTEND_URL),
       attachments: [
         {
           filename: `aurum-weekly-report-${week}.pdf`,

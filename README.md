@@ -81,4 +81,19 @@ console → Account settings → API keys) and `NEON_PROJECT_ID` (Project settin
      Vercel project's environment variables. `server/vercel.json` already has
      the Monday 04:30 UTC (10:00 IST) cron.
 - Test it any time: `npm run report:weekly` emails last week's report now;
-  `npm run report:weekly -- --pdf` only saves the PDF to `server/reports-out/`.
+  `npm run report:weekly -- --pdf` only saves the PDF and the email (as HTML) to
+  `server/reports-out/`.
+- The email and PDF include a card status table: this cycle's spend, limit used,
+  and the last bill with its due date and whether it is paid.
+
+## Reminders
+
+Every day at 09:00 IST (Vercel cron 03:30 UTC, or the local cron) Aurum checks for:
+
+- Card bills due in 3 days that are not marked paid, and emails you a nudge.
+- The 15th of the month: if this month's portfolio snapshot is not saved yet, it
+  emails you to update it.
+
+It uses the same SMTP and `CRON_SECRET` settings as the weekly report. Try a date
+with `npm run report:reminders -- --date=2026-12-15` (this sends real emails if
+something is due).

@@ -16,6 +16,7 @@
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "report:weekly": "tsx scripts/send-weekly-report.ts",
+    "report:reminders": "tsx scripts/send-reminders.ts",
     "db:migrate": "prisma migrate dev",
     "db:status": "prisma migrate status",
     "db:status:prod": "tsx scripts/prisma-prod.ts migrate status",

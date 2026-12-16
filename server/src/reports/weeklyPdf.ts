@@ -11,7 +11,7 @@ import {
   formatWeekRange,
   todayInIndia,
 } from './dates';
-import type { Slice, WeeklyReport } from './weeklyReport';
+import { BILL_STATUS, type Slice, type WeeklyReport } from './weeklyReport';
 
 const C = {
   text: '#111827',
@@ -22,7 +22,10 @@ const C = {
   accent: '#a8832f',
   up: '#b91c1c',
   down: '#15803d',
+  warn: '#b45309',
 };
+
+const BILL_COLOR = { paid: C.down, due: C.warn, overdue: C.up, closed: C.muted, empty: C.muted };
 
 const FONT_DIR =
   [path.join(__dirname, '..', '..', 'assets', 'fonts'), path.join(__dirname, '..', '..', '..', 'assets', 'fonts')].find(
@@ -151,6 +154,43 @@ export function renderWeeklyPdf(report: WeeklyReport): Promise<Buffer> {
     color: C.muted,
   });
   y += 28;
+
+  if (report.cards.length) {
+    heading('Cards', `As of ${formatLongDate(todayInIndia())}`);
+    const cx = { name: PAGE.margin, cycle: PAGE.margin + 120, limit: PAGE.margin + 205, bill: PAGE.margin + 345 };
+    text('Card', cx.name, y, { size: 8.5, color: C.muted });
+    text('This cycle', cx.cycle, y, { size: 8.5, color: C.muted });
+    text('Limit used', cx.limit, y, { size: 8.5, color: C.muted });
+    text('Last bill', cx.bill, y, { size: 8.5, color: C.muted });
+    y += 15;
+    doc.moveTo(PAGE.margin, y - 3).lineTo(PAGE.margin + CONTENT_W, y - 3).lineWidth(0.5).strokeColor(C.grid).stroke();
+    for (const c of report.cards) {
+      ensure(34);
+      const pct = Math.min(c.limitUsed, 1);
+      text(c.name, cx.name, y + 2, { font: 'bold', size: 10, width: 112 });
+      text(formatInr(c.cycleSpent), cx.cycle, y + 2, { font: 'bold', size: 10, width: 80 });
+      text(c.billOn ? `Bill on ${formatDay(c.billOn)}` : '', cx.cycle, y + 16, { size: 8, color: C.muted, width: 80 });
+      if (c.limit > 0) {
+        doc.roundedRect(cx.limit, y + 6, 70, 6, 3).fill(C.grid);
+        if (pct > 0) doc.roundedRect(cx.limit, y + 6, Math.max(70 * pct, 3), 6, 3).fill(pct >= 0.9 ? C.up : pct >= 0.7 ? C.warn : C.accent);
+        text(`${Math.round(c.limitUsed * 100)}%`, cx.limit + 76, y + 2, { font: 'bold', size: 10, width: 50 });
+        text(`of ${formatInr(c.limit)}`, cx.limit, y + 16, { size: 8, color: C.muted, width: 130 });
+      } else text('No limit set', cx.limit, y + 2, { size: 9, color: C.muted, width: 130 });
+      if (c.lastBill) {
+        text(formatInrExact(c.lastBill.amount), cx.bill, y + 2, { font: 'bold', size: 10, width: 100 });
+        text(BILL_STATUS[c.lastBill.status], cx.bill, y + 2, {
+          font: 'bold',
+          size: 9,
+          color: BILL_COLOR[c.lastBill.status],
+          width: PAGE.margin + CONTENT_W - cx.bill,
+          align: 'right',
+        });
+        text(`Due ${formatDay(c.lastBill.dueDate)}`, cx.bill, y + 16, { size: 8, color: C.muted, width: 100 });
+      } else text('No bill yet', cx.bill, y + 2, { size: 9, color: C.muted, width: 150 });
+      y += 34;
+    }
+    y += 12;
+  }
 
   if (report.count === 0) {
     text('No expenses were logged this week.', PAGE.margin, y, { size: 12, color: C.muted });

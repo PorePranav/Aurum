@@ -1,3 +1,4 @@
+import { cardsOverview } from '../controllers/cards.controller';
 import { prisma } from '../utils/prisma';
 import { addDays, dateValue, formatWeekday, todayInIndia } from './dates';
 
@@ -17,6 +18,15 @@ export type ReportExpense = {
   amount: number;
   category: string;
   payment: string;
+};
+
+export type CardStatus = {
+  name: string;
+  limit: number;
+  cycleSpent: number;
+  limitUsed: number;
+  billOn: string | null;
+  lastBill: { amount: number; dueDate: string; status: 'paid' | 'due' | 'overdue' | 'closed' | 'empty' } | null;
 };
 
 export type Slice = { label: string; total: number; share: number };
@@ -40,6 +50,7 @@ export type WeeklyReport = {
   expenses: ReportExpense[];
   monthToDate: { month: string; total: number };
   friendsOwe: number;
+  cards: CardStatus[];
 };
 
 function toSlices(map: Map<string, number>): Slice[] {
@@ -62,7 +73,7 @@ export async function buildWeeklyReport(
   const monthStart = `${end.slice(0, 7)}-01`;
   const from = prevStart < monthStart ? prevStart : monthStart;
 
-  const [user, rows, owed] = await Promise.all([
+  const [user, rows, owed, cards] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { name: true, email: true },
@@ -79,6 +90,7 @@ export async function buildWeeklyReport(
       where: { settledAt: null, friend: { userId } },
       _sum: { amount: true },
     }),
+    cardsOverview(userId, today),
   ]);
 
   const expenses: ReportExpense[] = rows.map((r) => ({
@@ -158,5 +170,25 @@ export async function buildWeeklyReport(
         .reduce((s, e) => s + e.amount, 0),
     },
     friendsOwe: Number(owed._sum.amount ?? 0),
+    cards: cards.map(({ card, current, lastBill }) => ({
+      name: card.name,
+      limit: card.creditLimit,
+      cycleSpent: current?.spent ?? 0,
+      limitUsed: card.creditLimit > 0 ? (current?.spent ?? 0) / card.creditLimit : 0,
+      billOn: current?.statementDate ?? null,
+      lastBill: lastBill && {
+        amount: lastBill.spent,
+        dueDate: lastBill.dueDate,
+        status: lastBill.status as NonNullable<CardStatus['lastBill']>['status'],
+      },
+    })),
   };
 }
+
+export const BILL_STATUS: Record<NonNullable<CardStatus['lastBill']>['status'], string> = {
+  paid: 'Paid',
+  due: 'Unpaid',
+  overdue: 'Overdue',
+  closed: 'Not billed yet',
+  empty: 'Nothing to pay',
+};

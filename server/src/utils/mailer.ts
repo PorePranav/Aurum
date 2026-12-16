@@ -17,3 +17,7 @@ export function createTransport() {
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
 }
+
+export const mailFrom = () => process.env.REPORT_EMAIL_FROM || `Aurum <${process.env.SMTP_USER}>`;
+
+export const mailTo = (accountEmail: string) => process.env.REPORT_EMAIL_TO || accountEmail;

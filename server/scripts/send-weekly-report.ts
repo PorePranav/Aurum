@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { lastCompleteWeek, startOfWeek, todayInIndia } from '../src/reports/dates';
-import { sendWeeklyReports } from '../src/reports/sendWeeklyReport';
+import { sendWeeklyReports, weeklyEmailHtml } from '../src/reports/sendWeeklyReport';
 import { renderWeeklyPdf } from '../src/reports/weeklyPdf';
 import { buildWeeklyReport } from '../src/reports/weeklyReport';
 import { prisma } from '../src/utils/prisma';
@@ -17,7 +17,9 @@ async function main() {
     fs.mkdirSync(outDir, { recursive: true });
     for (const { id, email } of await prisma.user.findMany({ select: { id: true, email: true } })) {
       const file = path.join(outDir, `aurum-weekly-report-${week}-${email.split('@')[0]}.pdf`);
-      fs.writeFileSync(file, await renderWeeklyPdf(await buildWeeklyReport(id, week)));
+      const report = await buildWeeklyReport(id, week);
+      fs.writeFileSync(file, await renderWeeklyPdf(report));
+      fs.writeFileSync(file.replace(/\.pdf$/, '.html'), weeklyEmailHtml(report, process.env.FRONTEND_URL));
       console.log('Saved', file);
     }
     return;
